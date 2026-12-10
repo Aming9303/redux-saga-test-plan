@@ -1,0 +1,20 @@
+name: Framework examples validation
+on:
+  push:
+    branches: [ci/framework-examples-109]
+jobs:
+  test:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 16
+      - run: corepack prepare yarn@1.22.22 --activate
+      - run: yarn install --frozen-lockfile --ignore-scripts
+      - run: yarn build && yarn lint
+      - run: ./node_modules/.bin/flow check --max-workers 2
+      - run: yarn test --runInBand
+      - run: npm install --prefix examples/frameworks --ignore-scripts --package-lock=false
+      - run: npm test --prefix examples/frameworks
+      - run: npm run test:failures --prefix examples/frameworks
